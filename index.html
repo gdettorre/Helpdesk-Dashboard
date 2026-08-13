@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Helpdesk Executive Dashboard — Jan–Jun 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root {
+  --bg:#f5f3ef; --surface:#fff; --surface2:#f0ede8;
+  --ink:#1a1916; --ink2:#6b6860; --ink3:#a8a49e;
+  --rule:rgba(26,25,22,0.1); --rule2:rgba(26,25,22,0.05);
+  --green:#1a7a52; --green-bg:#e8f5ee;
+  --amber:#9c6a00; --amber-bg:#fdf3d9;
+  --red:#b83030; --red-bg:#fceaea;
+  --blue:#1a4f8a; --blue-bg:#e8f0fb;
+  --serif:'Instrument Serif',Georgia,serif;
+  --sans:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;padding:40px 48px 60px;min-height:100vh;}
+
+.masthead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:32px;padding-bottom:22px;border-bottom:1px solid var(--rule);}
+.masthead h1{font-family:var(--serif);font-size:34px;font-weight:400;font-style:italic;line-height:1.1;letter-spacing:-0.3px;}
+.masthead-meta{font-size:12px;color:var(--ink3);margin-top:5px;font-family:var(--mono);}
+.masthead-stats{display:flex;gap:24px;align-items:flex-end;}
+.mstat{border-left:2px solid var(--rule);padding-left:18px;text-align:right;}
+.mstat-num{font-family:var(--mono);font-size:22px;font-weight:500;line-height:1;}
+.mstat-label{font-size:10px;color:var(--ink3);margin-top:3px;text-transform:uppercase;letter-spacing:0.5px;}
+.good{color:#1a7a52;} .warn{color:#9c6a00;} .bad{color:#b83030;}
+
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin-bottom:20px;}
+.kpi-cell{background:var(--surface);padding:18px 20px;}
+.kpi-label{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:9px;}
+.kpi-value{font-family:var(--mono);font-size:30px;font-weight:500;line-height:1;margin-bottom:5px;}
+.kpi-sub{font-size:11px;color:var(--ink3);line-height:1.45;}
+
+.flags{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:20px 22px;margin-bottom:20px;}
+.section-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin-bottom:14px;}
+.flag-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.flag-item{border-left:3px solid transparent;padding:11px 13px;border-radius:0 7px 7px 0;background:var(--surface2);}
+.flag-item.f-red{border-color:var(--red);} .flag-item.f-amber{border-color:var(--amber);} .flag-item.f-green{border-color:var(--green);}
+.flag-group{font-size:11px;font-weight:500;color:var(--ink);margin-bottom:2px;}
+.flag-desc{font-size:11px;color:var(--ink2);line-height:1.5;}
+.flag-metric{font-family:var(--mono);font-size:12px;font-weight:500;margin-top:5px;}
+.f-red .flag-metric{color:var(--red);} .f-amber .flag-metric{color:var(--amber);} .f-green .flag-metric{color:var(--green);}
+
+.row2{display:grid;gap:16px;margin-bottom:16px;}
+.cols-6-4{grid-template-columns:1.5fr 1fr;} .cols-6-4b{grid-template-columns:1.4fr 1fr;}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:20px 22px;}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;}
+.card-title{font-size:13px;font-weight:500;color:var(--ink);}
+.card-sub{font-size:11px;color:var(--ink3);}
+
+.grp-table{width:100%;border-collapse:collapse;}
+.grp-table thead th{font-size:10px;text-transform:uppercase;letter-spacing:0.6px;color:var(--ink3);font-weight:500;padding:0 0 10px;border-bottom:1px solid var(--rule);text-align:left;}
+.grp-table thead th.r{text-align:right;}
+.grp-table thead th.sortable{cursor:pointer;user-select:none;position:relative;transition:color .15s;}
+.grp-table thead th.sortable:hover{color:var(--ink);}
+.grp-table thead th.sortable.active{color:var(--ink);}
+.sort-arrow{display:inline-block;margin-left:4px;font-size:9px;opacity:0.5;}
+.grp-table thead th.sortable.active .sort-arrow{opacity:1;}
+#grpFilter:focus{border-color:var(--ink3);background:var(--surface);}
+#grpFilter::placeholder{color:var(--ink3);}
+.grp-table tbody td{padding:7px 0;border-bottom:1px solid var(--rule2);vertical-align:middle;font-size:12px;}
+.grp-table tbody tr:last-child td{border-bottom:none;}
+.vol-bar{width:100%;height:3px;background:var(--surface2);border-radius:2px;margin-top:3px;overflow:hidden;}
+.vol-fill{height:100%;border-radius:2px;background:#c2bdb4;}
+.chip{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:500;}
+.chip-green{background:var(--green-bg);color:var(--green);} .chip-amber{background:var(--amber-bg);color:var(--amber);} .chip-red{background:var(--red-bg);color:var(--red);}
+.col-r{text-align:right;} .mono-sm{font-family:var(--mono);font-size:12px;}
+
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11px;color:var(--ink3);}
+.legend-item{display:flex;align-items:center;gap:5px;}
+.leg-line{width:14px;height:2px;display:inline-block;border-radius:1px;}
+.leg-dash{width:14px;border-top:2px dashed var(--red);display:inline-block;}
+.note{background:var(--blue-bg);border:1px solid rgba(26,79,138,0.15);border-radius:7px;padding:10px 14px;font-size:11px;color:var(--blue);line-height:1.6;margin-top:12px;}
+.note strong{font-weight:500;}
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div>
+    <h1>Helpdesk Performance Review</h1>
+    <div class="masthead-meta">January – June 2026 &nbsp;·&nbsp; 5,634 tickets &nbsp;·&nbsp; Rarebreed Veterinary Partners</div>
+  </div>
+  <div class="masthead-stats">
+    <div class="mstat"><div class="mstat-num good">90.6%</div><div class="mstat-label">Overall SLA</div></div>
+    <div class="mstat"><div class="mstat-num warn">90.2%</div><div class="mstat-label">First Response SLA</div></div>
+    <div class="mstat"><div class="mstat-num good">28.0h</div><div class="mstat-label">Avg Resolution</div></div>
+    <div class="mstat"><div class="mstat-num" style="color:var(--ink);">5,425</div><div class="mstat-label">Tickets Closed</div></div>
+    <div class="mstat"><div class="mstat-num warn">196</div><div class="mstat-label">Open Backlog</div></div>
+  </div>
+</div>
+
+<!-- KPI STRIP -->
+<div class="kpi-strip">
+  <div class="kpi-cell">
+    <div class="kpi-label">SLA Compliance</div>
+    <div class="kpi-value good">90.6%</div>
+    <div class="kpi-sub">4,929 of 5,438 resolved tickets met SLA &mdash; 509 breached</div>
+    <canvas id="spark0" height="36" style="width:100%;margin-top:10px;display:block;"></canvas>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Open Backlog</div>
+    <div class="kpi-value warn">196</div>
+    <div class="kpi-sub">82 tickets over 30 days old &nbsp;·&nbsp; 76 fresh June tickets</div>
+    <div style="margin-top:10px;">
+      <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;gap:1px;">
+        <div style="width:39%;background:#d1ead9;" title="0–7 days: 76"></div>
+        <div style="width:8%;background:#fde9b8;" title="8–14 days: 15"></div>
+        <div style="width:12%;background:#f7b84b;" title="15–30 days: 23"></div>
+        <div style="width:41%;background:#f7cccc;" title="30+ days: 82"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:5px;">
+        <span style="font-size:9px;color:#1a7a52;font-family:var(--mono);">76 fresh</span>
+        <span style="font-size:9px;color:#9c6a00;font-family:var(--mono);">38 at risk</span>
+        <span style="font-size:9px;color:#b83030;font-family:var(--mono);">82 overdue</span>
+      </div>
+    </div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Avg Resolution Time</div>
+    <div class="kpi-value good">28.0 hrs</div>
+    <div class="kpi-sub">June hit 16.9h &mdash; best month on record</div>
+    <canvas id="spark2" height="36" style="width:100%;margin-top:10px;display:block;"></canvas>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">First Response SLA</div>
+    <div class="kpi-value warn">90.2%</div>
+    <div class="kpi-sub">4,077 of 4,519 first responses within SLA</div>
+    <canvas id="spark3" height="36" style="width:100%;margin-top:10px;display:block;"></canvas>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Ticket Intake vs Closed</div>
+    <div class="kpi-value" style="color:var(--ink);">5,634</div>
+    <div class="kpi-sub">Created &nbsp;·&nbsp; 5,425 closed &nbsp;·&nbsp; Jun high-volume at 996</div>
+    <canvas id="spark4" height="36" style="width:100%;margin-top:10px;display:block;"></canvas>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Portal Adoption</div>
+    <div class="kpi-value" style="color:#2563a8;">59.4%</div>
+    <div class="kpi-sub">3,347 portal &nbsp;·&nbsp; 2,110 email &nbsp;·&nbsp; up from 54.3% in Jan</div>
+    <div style="margin-top:10px;">
+      <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;">
+        <div style="width:59.4%;background:#4a7fc1;"></div>
+        <div style="width:40.6%;background:#e8f0fb;border-left:1px solid #c8dff5;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:5px;">
+        <span style="font-size:9px;color:#2563a8;font-family:var(--mono);">&#9679; Portal 59.4%</span>
+        <span style="font-size:9px;color:#a8a49e;font-family:var(--mono);">Email 40.6%</span>
+      </div>
+      <canvas id="spark5" height="28" style="width:100%;margin-top:6px;display:block;"></canvas>
+    </div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Knowledge Base</div>
+    <div class="kpi-value" style="color:var(--ink);">5,992</div>
+    <div class="kpi-sub">views across 687 articles &nbsp;·&nbsp; 8.7 avg per article</div>
+    <div style="margin-top:10px;">
+      <div style="display:flex;height:7px;border-radius:4px;overflow:hidden;gap:1px;">
+        <div style="width:18.8%;background:#f7cccc;border-radius:3px 0 0 3px;"></div>
+        <div style="width:43.9%;background:#fde9b8;"></div>
+        <div style="width:15.1%;background:#d4e9f7;"></div>
+        <div style="width:13.8%;background:#c8dff5;"></div>
+        <div style="width:8.4%;background:#4a7fc1;border-radius:0 3px 3px 0;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:5px;">
+        <span style="font-size:9px;color:#b83030;font-family:var(--mono);">129 unused</span>
+        <span style="font-size:9px;color:#a8a49e;font-family:var(--mono);">81% utilized</span>
+        <span style="font-size:9px;color:#2563a8;font-family:var(--mono);">57 high-use</span>
+      </div>
+    </div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Ticket Satisfaction</div>
+    <div class="kpi-value good">4.80<span style="font-size:16px;font-weight:400;color:var(--ink3);">/5</span></div>
+    <div class="kpi-sub">93.3% positive &nbsp;·&nbsp; 75 responses</div>
+    <div style="margin-top:10px;">
+      <div style="display:flex;height:7px;border-radius:4px;overflow:hidden;gap:1px;">
+        <div style="width:93.3%;background:#d1ead9;border-radius:3px 0 0 3px;"></div>
+        <div style="width:1.3%;background:#fde9b8;"></div>
+        <div style="width:1.3%;background:#f7b84b;"></div>
+        <div style="width:4%;background:#f7cccc;border-radius:0 3px 3px 0;"></div>
+      </div>
+      <div style="margin-top:6px;padding:4px 7px;background:#fdf3d9;border-radius:4px;border:1px solid rgba(156,106,0,0.2);">
+        <span style="font-size:9px;color:#9c6a00;font-family:var(--mono);">⚠ 1.3% response rate — 75 of 5,634 tickets</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FLAGS -->
+<div class="flags">
+  <div class="section-label">Attention required by group</div>
+  <div class="flag-grid">
+    <div class="flag-item f-red">
+      <div class="flag-group">OPS GP</div>
+      <div class="flag-desc">Persistent 6-month underperformer. 36 open tickets and the most 30+ day overdue of any group. Trending up slowly but far from target.</div>
+      <div class="flag-metric">66.1% SLA &nbsp;·&nbsp; 83.5h avg &nbsp;·&nbsp; 36 open</div>
+    </div>
+    <div class="flag-item f-red">
+      <div class="flag-group">Marketing</div>
+      <div class="flag-desc">66.7% SLA with 30 tickets still open. Oldest ticket is 171 days — nearly 6 months unresolved.</div>
+      <div class="flag-metric">66.7% SLA &nbsp;·&nbsp; 74.8h avg &nbsp;·&nbsp; oldest 171d</div>
+    </div>
+    <div class="flag-item f-red">
+      <div class="flag-group">Hospital Systems</div>
+      <div class="flag-desc">68.4% SLA and 103.5h avg resolution. 10 of 12 open tickets are over 30 days old. Oldest is 168 days.</div>
+      <div class="flag-metric">68.4% SLA &nbsp;·&nbsp; 103.5h avg &nbsp;·&nbsp; oldest 168d</div>
+    </div>
+    <div class="flag-item f-amber">
+      <div class="flag-group">OPS SPEC/ER</div>
+      <div class="flag-desc">70.5% SLA with 15 open tickets, all over 30 days old. Oldest at 126 days.</div>
+      <div class="flag-metric">70.5% SLA &nbsp;·&nbsp; 60.6h avg &nbsp;·&nbsp; 9 overdue</div>
+    </div>
+    <div class="flag-item f-amber">
+      <div class="flag-group">Facilities &nbsp;·&nbsp; LOA Tickets</div>
+      <div class="flag-desc">Facilities at 76.5% with 7 tickets over 30 days, oldest at 158 days. LOA improved to 73.9% but volume growing.</div>
+      <div class="flag-metric">76.5% &nbsp;·&nbsp; 73.9% SLA</div>
+    </div>
+    <div class="flag-item f-green">
+      <div class="flag-group">1st Tier &nbsp;·&nbsp; L&amp;D &nbsp;·&nbsp; Tech Ops</div>
+      <div class="flag-desc">1st Tier hit 100% SLA in June. Accounting improved dramatically — 97.8% in June, up from 81.6% in March.</div>
+      <div class="flag-metric">99.1% &nbsp;·&nbsp; 98.1% &nbsp;·&nbsp; 97.4% SLA</div>
+    </div>
+  </div>
+</div>
+
+<!-- GROUP SCORECARD + BAR -->
+<div class="row2 cols-6-4">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Group performance scorecard</div>
+      <div class="card-sub">Volume &nbsp;·&nbsp; SLA rate &nbsp;·&nbsp; avg resolution &nbsp;·&nbsp; open tickets</div>
+    </div>
+    <div style="position:relative;margin-bottom:12px;">
+      <input id="grpFilter" type="text" placeholder="Filter by group name…" style="width:100%;padding:8px 12px;font-family:var(--sans);font-size:12px;color:var(--ink);background:var(--surface2);border:1px solid var(--rule);border-radius:6px;outline:none;">
+    </div>
+    <table class="grp-table">
+      <thead>
+        <tr>
+          <th class="sortable" data-key="name" style="width:34%">Group<span class="sort-arrow"></span></th>
+          <th class="sortable" data-key="total" style="width:11%">Volume<span class="sort-arrow"></span></th>
+          <th class="sortable r" data-key="sla" style="width:18%">SLA rate<span class="sort-arrow"></span></th>
+          <th class="sortable r" data-key="res" style="width:16%">Avg res.<span class="sort-arrow"></span></th>
+          <th class="sortable r" data-key="open" style="width:10%">Open<span class="sort-arrow"></span></th>
+        </tr>
+      </thead>
+      <tbody id="grpTableBody"></tbody>
+    </table>
+    <div id="grpEmpty" style="display:none;padding:16px 0;text-align:center;font-size:12px;color:var(--ink3);">No groups match "<span id="grpEmptyTerm"></span>"</div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">SLA rate by group</div>
+      <div class="card-sub">90% target line shown</div>
+    </div>
+    <div style="position:relative;height:540px;">
+      <canvas id="grpSlaChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- TREND + AGING -->
+<div class="row2 cols-6-4b">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">SLA compliance by group — monthly trend</div>
+      <div class="card-sub">Jan–Jun 2026 &nbsp;·&nbsp; Top 8 groups by volume</div>
+    </div>
+    <div style="position:relative;height:220px;">
+      <canvas id="trendChart"></canvas>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="leg-line" style="background:#2563a8"></span>Tech Ops</span>
+      <span class="legend-item"><span class="leg-line" style="background:#b83030"></span>Accounting</span>
+      <span class="legend-item"><span class="leg-line" style="background:#9c6a00"></span>People Ops</span>
+      <span class="legend-item"><span class="leg-line" style="background:#1a7a52"></span>L&amp;D</span>
+      <span class="legend-item"><span class="leg-line" style="background:#7c3aab"></span>1st Tier</span>
+      <span class="legend-item"><span class="leg-line" style="background:#c2762a"></span>Helpdesk</span>
+      <span class="legend-item"><span class="leg-line" style="background:#c2305a"></span>OPS GP</span>
+      <span class="legend-item"><span class="leg-line" style="background:#2a8a8a"></span>Payroll</span>
+      <span class="legend-item"><span class="leg-dash"></span>90% target</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Open backlog — age &amp; ownership</div>
+      <div class="card-sub">196 tickets &nbsp;·&nbsp; oldest is 171 days</div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <div style="display:flex;gap:6px;">
+        <div style="flex:1;background:var(--green-bg);border:1px solid rgba(26,122,82,0.2);border-radius:6px;padding:8px 10px;text-align:center;">
+          <div style="font-family:var(--mono);font-size:18px;font-weight:500;color:var(--green);">91</div>
+          <div style="font-size:10px;color:var(--ink3);margin-top:2px;">0–14 days</div>
+          <div style="font-size:10px;color:var(--ink3);">In flight</div>
+        </div>
+        <div style="flex:1;background:#fff8ed;border:1px solid rgba(240,169,83,0.3);border-radius:6px;padding:8px 10px;text-align:center;">
+          <div style="font-family:var(--mono);font-size:18px;font-weight:500;color:#c2762a;">23</div>
+          <div style="font-size:10px;color:var(--ink3);margin-top:2px;">15–30 days</div>
+          <div style="font-size:10px;color:var(--ink3);">At risk</div>
+        </div>
+        <div style="flex:1;background:var(--red-bg);border:1px solid rgba(184,48,48,0.2);border-radius:6px;padding:8px 10px;text-align:center;">
+          <div style="font-family:var(--mono);font-size:18px;font-weight:500;color:var(--red);">82</div>
+          <div style="font-size:10px;color:var(--ink3);margin-top:2px;">30+ days</div>
+          <div style="font-size:10px;color:var(--ink3);">Escalate</div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.8px;color:var(--ink3);margin-bottom:8px;">Overdue tickets by group (30+ days)</div>
+    <table style="width:100%;border-collapse:collapse;"><tbody id="agingRows"></tbody></table>
+    <div class="note" style="margin-top:12px;">
+      <strong>Context:</strong> 76 of 196 open tickets are fresh June tickets (0–7 days) still in progress. The concerning portion is the 82 tickets aged 30+ days, mostly concentrated in OPS GP, Marketing, and Hospital Systems.
+    </div>
+  </div>
+</div>
+
+<!-- KB SECTION -->
+<div class="card" style="margin-top:16px;">
+  <div class="card-head">
+    <div class="card-title">Knowledge Base — article utilization &amp; top content</div>
+    <div class="card-sub">687 articles &nbsp;·&nbsp; 5,992 total views &nbsp;·&nbsp; 129 articles never viewed</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+    <div>
+      <div style="font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.8px;color:var(--ink3);margin-bottom:10px;">View distribution across all articles</div>
+      <div style="position:relative;height:180px;"><canvas id="kbDistChart"></canvas></div>
+      <div class="note" style="margin-top:12px;"><strong>19% of articles have never been viewed.</strong> Regular pruning and improving article titles could increase self-service rates and reduce ticket volume.</div>
+    </div>
+    <div>
+      <div style="font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.8px;color:var(--ink3);margin-bottom:10px;">Top 10 most-viewed articles</div>
+      <table style="width:100%;border-collapse:collapse;" id="kbTopTable"></table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const gridColor='rgba(26,25,22,0.06)', tickColor='#a8a49e';
+const months=['Jan','Feb','Mar','Apr','May','Jun'];
+
+// GROUP SCORECARD
+const groups=[
+  {name:'Technical Operations',total:1464,sla:97.4,res:11.0,open:24},
+  {name:'People Operations',   total:793, sla:87.3,res:28.1,open:14},
+  {name:'Accounting',          total:760, sla:87.9,res:40.7,open:18},
+  {name:'Payroll',             total:334, sla:96.4,res:20.7,open:4},
+  {name:'1st Tier Support',    total:321, sla:99.1,res:4.0, open:1},
+  {name:'Helpdesk Team',       total:318, sla:88.6,res:27.5,open:3},
+  {name:'Learning & Dev.',     total:313, sla:98.1,res:14.4,open:1},
+  {name:'OPS GP',              total:216, sla:66.1,res:83.5,open:36},
+  {name:'SP&P',                total:215, sla:95.2,res:25.2,open:7},
+  {name:'Recruiting (TA)',     total:180, sla:93.8,res:33.3,open:3},
+  {name:'Knowledge Team',      total:109, sla:82.6,res:42.1,open:0},
+  {name:'Marketing',           total:99,  sla:66.7,res:74.8,open:30},
+  {name:'OPS SPEC/ER',         total:93,  sla:70.5,res:60.6,open:15},
+  {name:'LOA Tickets',         total:93,  sla:73.9,res:38.1,open:1},
+  {name:'Hospital Systems',    total:50,  sla:68.4,res:103.5,open:12},
+  {name:'PMO',                 total:54,  sla:90.2,res:36.8,open:3},
+  {name:'Facilities',          total:48,  sla:76.5,res:50.6,open:14},
+  {name:'Medical Education',   total:42,  sla:89.2,res:43.7,open:5},
+  {name:'Analytics',           total:50,  sla:88.0,res:47.7,open:0},
+];
+
+const tbody=document.getElementById('grpTableBody');
+const grpEmpty=document.getElementById('grpEmpty');
+const grpEmptyTerm=document.getElementById('grpEmptyTerm');
+const grpFilterInput=document.getElementById('grpFilter');
+const maxVol=Math.max(...groups.map(g=>g.total));
+let grpSortKey=null, grpSortDir=1; // 1 asc, -1 desc
+
+function renderGroupTable(){
+  const term=grpFilterInput.value.trim().toLowerCase();
+  let rows=groups.filter(g=>g.name.toLowerCase().includes(term));
+
+  if(grpSortKey){
+    rows=rows.slice().sort((a,b)=>{
+      const av=a[grpSortKey], bv=b[grpSortKey];
+      if(typeof av==='string') return av.localeCompare(bv)*grpSortDir;
+      return (av-bv)*grpSortDir;
+    });
+  }
+
+  tbody.innerHTML='';
+  if(rows.length===0){
+    grpEmpty.style.display='block';
+    grpEmptyTerm.textContent=grpFilterInput.value.trim();
+    return;
+  }
+  grpEmpty.style.display='none';
+
+  rows.forEach(g=>{
+    const chipClass=g.sla>=95?'chip-green':g.sla>=88?'chip-amber':'chip-red';
+    const resColor=g.res<=15?'good':g.res<=40?'warn':'bad';
+    const openColor=g.open===0?'':g.open<=5?'':g.open<=15?'warn':'bad';
+    tbody.innerHTML+=`<tr>
+      <td><div style="font-weight:500;font-size:12px;color:var(--ink);">${g.name}</div>
+          <div class="vol-bar"><div class="vol-fill" style="width:${(g.total/maxVol*100).toFixed(0)}%"></div></div></td>
+      <td class="mono-sm" style="color:var(--ink2);">${g.total}</td>
+      <td class="col-r"><span class="chip ${chipClass}">${g.sla.toFixed(1)}%</span></td>
+      <td class="col-r mono-sm ${resColor}">${g.res}h</td>
+      <td class="col-r mono-sm ${openColor}">${g.open}</td>
+    </tr>`;
+  });
+}
+
+grpFilterInput.addEventListener('input',renderGroupTable);
+
+document.querySelectorAll('.grp-table thead th.sortable').forEach(th=>{
+  th.addEventListener('click',()=>{
+    const key=th.dataset.key;
+    if(grpSortKey===key){ grpSortDir*=-1; } else { grpSortKey=key; grpSortDir = key==='name'?1:-1; }
+    document.querySelectorAll('.grp-table thead th.sortable').forEach(t=>{
+      t.classList.remove('active');
+      t.querySelector('.sort-arrow').textContent='';
+    });
+    th.classList.add('active');
+    th.querySelector('.sort-arrow').textContent = grpSortDir===1 ? '▲' : '▼';
+    renderGroupTable();
+  });
+});
+
+renderGroupTable();
+
+// SLA BAR CHART
+const sorted=groups.slice().sort((a,b)=>a.sla-b.sla);
+new Chart(document.getElementById('grpSlaChart'),{
+  type:'bar',
+  data:{labels:sorted.map(g=>g.name),datasets:[{
+    data:sorted.map(g=>g.sla),
+    backgroundColor:sorted.map(g=>g.sla>=95?'#d1ead9':g.sla>=88?'#fde9b8':'#f7cccc'),
+    borderColor:sorted.map(g=>g.sla>=95?'#1a7a52':g.sla>=88?'#9c6a00':'#b83030'),
+    borderWidth:1,borderRadius:3
+  }]},
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#fff',borderColor:'rgba(26,25,22,0.12)',borderWidth:1,titleColor:'#1a1916',bodyColor:'#6b6860',padding:10,callbacks:{label:ctx=>'  '+ctx.raw.toFixed(1)+'% SLA'}}},
+    scales:{
+      x:{min:35,max:102,ticks:{color:tickColor,font:{size:10},callback:v=>v+'%'},grid:{color:gridColor}},
+      y:{ticks:{color:'#6b6860',font:{size:11}},grid:{display:false}}
+    }
+  },
+  plugins:[{id:'threshold',afterDraw(chart){
+    const {ctx,chartArea,scales}=chart;
+    const x=scales.x.getPixelForValue(90);
+    ctx.save();ctx.beginPath();ctx.moveTo(x,chartArea.top);ctx.lineTo(x,chartArea.bottom);
+    ctx.strokeStyle='#b83030';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.stroke();
+    ctx.fillStyle='#b83030';ctx.font='10px IBM Plex Mono,monospace';
+    ctx.fillText('90% target',x+4,chartArea.top+10);ctx.restore();
+  }}]
+});
+
+// TREND CHART
+const trendData={
+  'Technical Operations': [96.8,97.2,94.3,96.3,99.1,100.0],
+  'Accounting':           [91.0,83.8,81.6,87.7,90.4,97.8],
+  'People Operations':    [91.0,88.0,78.0,91.0,85.6,91.8],
+  'Learning & Dev.':      [100, 97.3,100, 98.8,94.1,93.1],
+  '1st Tier Support':     [100, 100, 97.7,98.8,100, 100 ],
+  'Helpdesk Team':        [86.2,91.8,79.4,92.8,86.8,90.4],
+  'OPS GP':               [61.4,58.6,66.7,69.6,73.9,72.0],
+  'Payroll':              [93.6,96.0,85.3,95.2,100, 98.9],
+};
+const trendColors={'Technical Operations':'#2563a8','Accounting':'#b83030','People Operations':'#9c6a00','Learning & Dev.':'#1a7a52','1st Tier Support':'#7c3aab','Helpdesk Team':'#c2762a','OPS GP':'#c2305a','Payroll':'#2a8a8a'};
+new Chart(document.getElementById('trendChart'),{
+  type:'line',
+  data:{labels:months,datasets:Object.entries(trendData).map(([name,data])=>({
+    label:name,data,borderColor:trendColors[name],backgroundColor:'transparent',
+    borderWidth:2,pointBackgroundColor:trendColors[name],pointRadius:3,pointHoverRadius:5,tension:0.3
+  }))},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#fff',borderColor:'rgba(26,25,22,0.12)',borderWidth:1,titleColor:'#1a1916',bodyColor:'#6b6860',padding:10,callbacks:{label:ctx=>'  '+ctx.dataset.label+': '+ctx.raw.toFixed(1)+'%'}}},
+    scales:{
+      x:{ticks:{color:tickColor,font:{size:11}},grid:{color:gridColor}},
+      y:{min:50,max:102,ticks:{color:tickColor,font:{size:10},callback:v=>v+'%'},grid:{color:gridColor}}
+    }
+  },
+  plugins:[{id:'targetLine',afterDraw(chart){
+    const {ctx,chartArea,scales}=chart;
+    const y=scales.y.getPixelForValue(90);
+    ctx.save();ctx.beginPath();ctx.moveTo(chartArea.left,y);ctx.lineTo(chartArea.right,y);
+    ctx.strokeStyle='#b83030';ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.stroke();ctx.restore();
+  }}]
+});
+
+// AGING ROWS
+const agingGroups=[
+  {name:'Marketing',           total:30,d30:17,max:171},
+  {name:'OPS GP',              total:36,d30:16,max:140},
+  {name:'Hospital Systems',    total:12,d30:10,max:168},
+  {name:'OPS SPEC/ER',         total:15,d30:9, max:126},
+  {name:'Technical Operations',total:24,d30:9, max:116},
+  {name:'Facilities',          total:14,d30:7, max:158},
+  {name:'Accounting',          total:18,d30:6, max:119},
+];
+const agingTbody=document.getElementById('agingRows');
+agingGroups.forEach(g=>{
+  const pct=(g.d30/g.total*100).toFixed(0);
+  const barColor=g.d30>=8?'#f7cccc':'#fde9b8';
+  const textColor=g.d30>=8?'#b83030':'#9c6a00';
+  agingTbody.innerHTML+=`<tr>
+    <td style="padding:5px 0;border-bottom:1px solid var(--rule2);font-size:12px;font-weight:500;width:45%;">${g.name}</td>
+    <td style="padding:5px 0;border-bottom:1px solid var(--rule2);width:30%;">
+      <div style="height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:${barColor};border-radius:3px;border:1px solid ${textColor}44;"></div></div></td>
+    <td style="padding:5px 0;border-bottom:1px solid var(--rule2);font-family:var(--mono);font-size:11px;color:${textColor};text-align:right;">${g.d30} overdue</td>
+    <td style="padding:5px 0;border-bottom:1px solid var(--rule2);font-size:10px;color:var(--ink3);text-align:right;padding-left:8px;">oldest ${g.max}d</td>
+  </tr>`;
+});
+
+// SPARKLINES
+function makeSparkline(id,data,type,color,minVal,maxVal){
+  const canvas=document.getElementById(id);
+  if(!canvas)return;
+  const labelDiv=document.createElement('div');
+  labelDiv.style.cssText='display:flex;justify-content:space-between;margin-top:2px;';
+  months.forEach(m=>{const s=document.createElement('span');s.textContent=m;s.style.cssText='font-size:9px;color:#a8a49e;font-family:IBM Plex Mono,monospace;';labelDiv.appendChild(s);});
+  canvas.parentNode.insertBefore(labelDiv,canvas.nextSibling);
+  new Chart(canvas,{
+    type:type==='bar'?'bar':'line',
+    data:{labels:months,datasets:[{data,borderColor:color,backgroundColor:type==='bar'?data.map(()=>color+'aa'):'transparent',borderWidth:type==='bar'?0:1.5,pointRadius:type==='bar'?0:2,pointBackgroundColor:color,tension:0.3,fill:false,borderRadius:type==='bar'?2:0}]},
+    options:{responsive:false,animation:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false,min:minVal,max:maxVal}},layout:{padding:{top:2,bottom:2}}}
+  });
+}
+
+makeSparkline('spark0',[89.6,89.0,84.4,92.6,92.1,96.6],'line','#1a7a52',80,100);
+makeSparkline('spark2',[33.0,32.0,36.1,25.1,24.1,16.9], 'bar', '#1a7a52',0,42);
+makeSparkline('spark3',[99.8,98.8,86.3,84.4,83.4,85.0], 'line','#9c6a00',78,102);
+makeSparkline('spark5',[54.3,62.6,59.9,61.7,61.9,56.9], 'line','#2563a8',48,70);
+
+// Intake vs Closed combo
+(function(){
+  const canvas=document.getElementById('spark4');
+  if(!canvas)return;
+  const labelDiv=document.createElement('div');
+  labelDiv.style.cssText='display:flex;justify-content:space-between;margin-top:2px;';
+  months.forEach(m=>{const s=document.createElement('span');s.textContent=m;s.style.cssText='font-size:9px;color:#a8a49e;font-family:IBM Plex Mono,monospace;';labelDiv.appendChild(s);});
+  canvas.parentNode.insertBefore(labelDiv,canvas.nextSibling);
+  const legDiv=document.createElement('div');
+  legDiv.style.cssText='display:flex;gap:10px;margin-top:4px;';
+  [['#4a7fc1aa','Created'],['#1a7a52','Closed']].forEach(([col,label])=>{
+    const item=document.createElement('span');
+    item.style.cssText='display:flex;align-items:center;gap:4px;font-size:9px;color:#a8a49e;font-family:IBM Plex Mono,monospace;';
+    item.innerHTML=`<span style="width:10px;height:2px;background:${col};display:inline-block;border-radius:1px;"></span>${label}`;
+    legDiv.appendChild(item);
+  });
+  canvas.parentNode.insertBefore(legDiv,canvas.nextSibling.nextSibling);
+  new Chart(canvas,{
+    data:{labels:months,datasets:[
+      {type:'bar', label:'Created',data:[964,791,1017,1029,837,996],  backgroundColor:'#4a7fc1aa',borderWidth:0,borderRadius:2,yAxisID:'y'},
+      {type:'line',label:'Closed', data:[735,784,874,1105,912,881],borderColor:'#1a7a52',backgroundColor:'transparent',borderWidth:1.5,pointRadius:2,pointBackgroundColor:'#1a7a52',tension:0.3,yAxisID:'y'}
+    ]},
+    options:{responsive:false,animation:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false,min:500,max:1250}},layout:{padding:{top:2,bottom:2}}}
+  });
+})();
+
+// KB CHARTS
+document.addEventListener('DOMContentLoaded',function(){
+  new Chart(document.getElementById('kbDistChart'),{
+    type:'bar',
+    data:{labels:['Never viewed','1–4 views','5–9 views','10–24 views','25–49 views','50–99 views','100+ views'],
+      datasets:[{data:[129,302,104,95,33,18,6],
+        backgroundColor:['#f7cccc','#fde9b8','#e8f0fb','#c8dff5','#9bbfe8','#6699d6','#4a7fc1'],
+        borderColor:['#b83030','#9c6a00','#4a7fc1','#2563a8','#2563a8','#2563a8','#2563a8'],
+        borderWidth:1,borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#fff',borderColor:'rgba(26,25,22,0.12)',borderWidth:1,titleColor:'#1a1916',bodyColor:'#6b6860',padding:10,callbacks:{label:ctx=>'  '+ctx.raw+' articles'}}},
+      scales:{x:{ticks:{color:tickColor,font:{size:10}},grid:{color:gridColor}},y:{ticks:{color:tickColor,font:{size:10}},grid:{color:gridColor}}}}
+  });
+  const topArticles=[
+    {title:'Scrubs/Uniform Allowance Program',views:320},
+    {title:'Rarebreed Team Member Manual PDF',views:182},
+    {title:'Vacation',views:130},
+    {title:'How to Request Leave of Absence',views:129},
+    {title:'Disciplinary Action Forms',views:118},
+    {title:'Attendance and Punctuality',views:102},
+    {title:'Workers Compensation Documents',views:88},
+    {title:'Employee Assistance Program (EAP)',views:73},
+    {title:'How to Report a Workplace Injury',views:67},
+    {title:'How to Request Ed. Assistance Reimbursement',views:65},
+  ];
+  const kbTable=document.getElementById('kbTopTable');
+  topArticles.forEach((a,i)=>{
+    kbTable.innerHTML+=`<tr>
+      <td style="padding:6px 0;border-bottom:1px solid var(--rule2);width:24px;"><span style="font-family:var(--mono);font-size:10px;color:var(--ink3);">${String(i+1).padStart(2,'0')}</span></td>
+      <td style="padding:6px 0;border-bottom:1px solid var(--rule2);">
+        <div style="font-size:12px;color:var(--ink);margin-bottom:3px;">${a.title}</div>
+        <div style="height:3px;background:var(--surface2);border-radius:2px;overflow:hidden;">
+          <div style="width:${(a.views/320*100).toFixed(0)}%;height:100%;background:#4a7fc1;border-radius:2px;"></div></div></td>
+      <td style="padding:6px 0 6px 12px;border-bottom:1px solid var(--rule2);font-family:var(--mono);font-size:12px;color:var(--ink2);text-align:right;white-space:nowrap;">${a.views}</td>
+    </tr>`;
+  });
+});
+</script>
+</body>
+</html>
